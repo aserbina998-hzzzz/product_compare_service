@@ -28,3 +28,9 @@
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
+## Быстрый запуск
+
+```text
+Запуск: pip install -r requirements.txt && python seed_demo.py && python app.py
+Открыть локально в браузере:http://127.0.0.1:5000
+```
