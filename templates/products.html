@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>{{ comp.name }}</h1>
+<p class="muted">Тип товара: <strong>{{ comp.product_type }}</strong> · Рекомендуется 2–10 товаров и 2–8 критериев.</p>
+
+<section class="card">
+  <h2>Добавить товар</h2>
+  <form method="post" action="{{ url_for('add_product', comp_id=comp.id) }}" style="display:flex; flex-wrap:wrap; gap:10px; align-items:flex-end;">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div>
+      <label class="muted" style="display:block; margin-bottom:4px;">Название</label>
+      <input type="text" name="name" placeholder="Модель товара" required>
+    </div>
+    <div>
+      <label class="muted" style="display:block; margin-bottom:4px;">Цена (руб.)</label>
+      <input type="text" name="price" placeholder="19990" required style="width:130px;">
+    </div>
+    <div>
+      <label class="muted" style="display:block; margin-bottom:4px;">Ссылка (необязательно)</label>
+      <input type="text" name="url" placeholder="https://...">
+    </div>
+    <button class="primary" type="submit">Добавить</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Матрица характеристик</h2>
+  {% if products %}
+  <form method="post" action="{{ url_for('save_values', comp_id=comp.id) }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div style="overflow-x:auto;">
+      <table>
+        <thead>
+          <tr>
+            <th>Товар</th>
+            <th>Цена (руб.)</th>
+            {% for c in criteria %}
+              {% if not c.is_price %}
+                <th>{{ c.name }} ({{ c.unit }}, {% if c.direction == 'max' %}↑ макс{% else %}↓ мин{% endif %})</th>
+              {% endif %}
+            {% endfor %}
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in products %}
+          <tr>
+            <td><strong>{{ p.name }}</strong></td>
+            <td>{{ format_kopecks(p.price_kopecks) }}</td>
+            {% for c in criteria %}
+              {% if not c.is_price %}
+                <td>
+                  <input type="text" name="val_{{ p.id }}_{{ c.id }}" value="{{ values_map.get((p.id, c.id), '') }}" style="width:100px;">
+                </td>
+              {% endif %}
+            {% endfor %}
+            <td>
+              <button form="del-prod-{{ p.id }}" type="submit" style="color:#b91c1c;" onclick="return confirm('Удалить товар «{{ p.name }}»?');">×</button>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    <div style="margin-top:16px; display:flex; gap:10px;">
+      <button class="primary" type="submit">Сохранить значения</button>
+      <a class="btn" href="{{ url_for('weights_view', comp_id=comp.id) }}">Перейти к весам и бюджету →</a>
+    </div>
+  </form>
+  {% for p in products %}
+    <form id="del-prod-{{ p.id }}" method="post" action="{{ url_for('delete_product', comp_id=comp.id, prod_id=p.id) }}" style="display:none;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    </form>
+  {% endfor %}
+  {% else %}
+  <p class="muted">В этом наборе пока нет товаров.</p>
+  {% endif %}
+</section>
+{% endblock %}
