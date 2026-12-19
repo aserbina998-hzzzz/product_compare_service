@@ -28,6 +28,7 @@
 ```bash
 python -m venv .venv
 .venv\Scripts\activate
+```
 ## Быстрый запуск
 
 
