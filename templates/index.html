@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Наборы сравнения</h1>
+<h1>Мои наборы</h1>
+<p class="muted">Выберите набор для просмотра или создайте новый. Без регистрации — данные хранятся локально.</p>
 
 <section class="card">
   <h2>Создать новый набор</h2>
@@ -14,45 +15,45 @@
       <label class="muted" style="display:block; margin-bottom:4px;">Тип товара</label>
       <input type="text" name="product_type" placeholder="Планшет" required>
     </div>
-    <button class="primary" type="submit">Создать набор</button>
+    <button class="primary" type="submit">+ Создать набор</button>
   </form>
 </section>
 
-<section class="card">
-  <h2>Существующие наборы</h2>
-  {% if comparisons %}
-  <table>
-    <thead>
-      <tr>
-        <th>Название</th>
-        <th>Тип</th>
-        <th>Товаров</th>
-        <th>Критериев</th>
-        <th>Действия</th>
-      </tr>
-    </thead>
-    <tbody>
-      {% for c in comparisons %}
-      <tr>
-        <td><strong>{{ c.name }}</strong></td>
-        <td class="muted">{{ c.product_type }}</td>
-        <td>{{ c.product_count }}</td>
-        <td>{{ c.criteria_count }}</td>
-        <td class="actions">
-          <a class="btn" href="{{ url_for('products_view', comp_id=c.id) }}">Товары</a>
-          <a class="btn" href="{{ url_for('weights_view', comp_id=c.id) }}">Веса</a>
-          <a class="btn primary" href="{{ url_for('rating_view', comp_id=c.id) }}">Рейтинг</a>
-          <form method="post" action="{{ url_for('delete_comparison', comp_id=c.id) }}" onsubmit="return confirm('Удалить набор «{{ c.name }}»?');" style="display:inline;">
-            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-            <button type="submit" style="color:#b91c1c;">Удалить</button>
-          </form>
-        </td>
-      </tr>
-      {% endfor %}
-    </tbody>
-  </table>
-  {% else %}
-  <p class="muted">Наборов пока нет. Создайте первый набор выше.</p>
-  {% endif %}
-</section>
+{% if comparisons %}
+  <div class="sets-grid">
+    {% for c in comparisons %}
+      {% set t_low = c.product_type|lower %}
+      <article class="set-card">
+        <div class="set-cover">
+          {% if 'ноут' in t_low %}
+            <img src="{{ url_for('static', filename='img/laptops.png') }}" alt="{{ c.product_type }}" style="width:100%; height:100%; object-fit:cover;">
+          {% elif 'смарт' in t_low or 'телеф' in t_low %}
+            <img src="{{ url_for('static', filename='img/phones.png') }}" alt="{{ c.product_type }}" style="width:100%; height:100%; object-fit:cover;">
+          {% else %}
+            <span class="set-cover-fallback">{{ c.product_type }}</span>
+          {% endif %}
+        </div>
+        <div class="set-body">
+          <div>
+            <h3 class="set-title">{{ c.name }}</h3>
+            <div class="set-meta">{{ c.product_count }} товаров · {{ c.criteria_count }} критерия</div>
+          </div>
+          <div class="set-actions">
+            <a class="btn" href="{{ url_for('products_view', comp_id=c.id) }}">Товары</a>
+            <a class="btn" href="{{ url_for('weights_view', comp_id=c.id) }}">Приоритеты</a>
+            <a class="btn primary" href="{{ url_for('rating_view', comp_id=c.id) }}">Рейтинг →</a>
+            <form method="post" action="{{ url_for('delete_comparison', comp_id=c.id) }}" onsubmit="return confirm('Удалить набор «{{ c.name }}»?');" style="display:inline;">
+              <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+              <button type="submit" style="color:#b91c1c;">Удалить</button>
+            </form>
+          </div>
+        </div>
+      </article>
+    {% endfor %}
+  </div>
+{% else %}
+  <section class="card">
+    <p class="muted" style="margin:0;">Наборов пока нет. Создайте первый набор выше.</p>
+  </section>
+{% endif %}
 {% endblock %}

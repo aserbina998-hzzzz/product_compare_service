@@ -1,1 +1,53 @@
-{% extends "base.html" %}{% block content %}<h1>Веса и бюджет: {{ comp.name }}</h1><section class="card"><form method="post" action="{{ url_for('save_weights_and_budget', comp_id=comp.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><p>Бюджет (руб.): <input type="text" name="budget" value="{% if comp.budget_kopecks is not none %}{{ format_kopecks(comp.budget_kopecks) }}{% endif %}"></p><table><thead><tr><th>Критерий</th><th>Вес</th></tr></thead><tbody>{% for c in criteria %}<tr><td>{{ c.name }}</td><td><input type="text" name="weight_{{ c.id }}" value="{{ c.weight }}"></td></tr>{% endfor %}</tbody></table><br><button class="primary" type="submit" name="next" value="rating">Сохранить и построить рейтинг →</button></form></section>{% endblock %}
+{% extends "base.html" %}
+{% block content %}
+<h1>Приоритеты и бюджет: {{ comp.name }}</h1>
+<p class="muted">Укажите максимальный бюджет (если есть ограничение) и отметьте, что для вас важнее при выборе.</p>
+
+<form method="post" action="{{ url_for('weights_view', comp_id=comp.id) }}">
+  <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+  <section class="card">
+    <label for="budget" style="display:block; font-weight:600; margin-bottom:8px;">Максимальный бюджет</label>
+    <div class="money-field">
+      <input id="budget" type="text" name="budget"
+             value="{{ format_kopecks(comp.budget_kopecks) if comp.budget_kopecks is not none else '' }}"
+             placeholder="Без ограничений">
+      <span class="money-suffix">₽</span>
+    </div>
+    <p class="muted" style="margin:8px 0 0; font-size:13px;">Товары дороже этой суммы будут исключены из сравнения до расчёта.</p>
+  </section>
+
+  <section class="card">
+    <h2>Что для вас важнее?</h2>
+    <p class="muted" style="margin-top:0;">Чем выше число (например, 5), тем сильнее этот параметр влияет на итоговый рейтинг. Если поставить 0 — параметр не учитывается.</p>
+    <table>
+      <thead>
+        <tr>
+          <th>Параметр</th>
+          <th>Как лучше</th>
+          <th>Насколько важно</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for c in criteria %}
+        <tr>
+          <td><strong>{{ c.name }}</strong></td>
+          <td class="muted">
+            {% if c.direction == 'min' %}Меньше — лучше{% else %}Больше — лучше{% endif %}
+          </td>
+          <td>
+            <input type="number" min="0" step="1" name="weight_{{ c.id }}" value="{{ c.weight }}" style="width:90px;">
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+
+    <div style="margin-top:18px; display:flex; flex-wrap:wrap; gap:10px;">
+      <button class="primary" type="submit">Сохранить и построить рейтинг →</button>
+      <a class="btn" href="{{ url_for('products_view', comp_id=comp.id) }}">← К товарам</a>
+      <a class="btn" href="{{ url_for('index') }}">Мои наборы</a>
+    </div>
+  </section>
+</form>
+{% endblock %}

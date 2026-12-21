@@ -1,1 +1,35 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><title>Сравнение товаров</title><link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head><body><header class="topbar"><div class="container"><a class="brand" href="{{ url_for('index') }}">Сравнение товаров</a>{% if comp is defined and comp %}<nav class="nav"><a href="{{ url_for('index') }}">Все наборы</a><a href="{{ url_for('products_view', comp_id=comp.id) }}">Товары</a><a href="{{ url_for('weights_view', comp_id=comp.id) }}">Веса и бюджет</a><a href="{{ url_for('rating_view', comp_id=comp.id) }}">Рейтинг</a></nav>{% endif %}</div></header><main class="container">{% block content %}{% endblock %}</main></body></html>
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Comparely — Сравнение товаров</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="app-layout">
+    <aside class="sidebar">
+      <a class="sidebar-brand" href="{{ url_for('index') }}">
+        <span class="brand-icon">C</span>
+        <span>Comparely</span>
+      </a>
+      <nav class="sidebar-nav">
+        <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Мои наборы</a>
+        {% if comp is defined and comp %}
+          <a href="{{ url_for('products_view', comp_id=comp.id) }}" class="{% if request.endpoint == 'products_view' %}active{% endif %}">Товары и матрица</a>
+          <a href="{{ url_for('weights_view', comp_id=comp.id) }}" class="{% if request.endpoint == 'weights_view' %}active{% endif %}">Веса и бюджет</a>
+          <a href="{{ url_for('rating_view', comp_id=comp.id) }}" class="{% if request.endpoint == 'rating_view' %}active{% endif %}">Рейтинг</a>
+        {% endif %}
+      </nav>
+      <div class="sidebar-footer">
+        Учебный MVP · ТЗ № 30<br>
+        Расчёты на Python (Decimal)
+      </div>
+    </aside>
+
+    <main class="main-content">
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</body>
+</html>
