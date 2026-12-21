@@ -70,3 +70,57 @@
               <div class="product-price">{{ format_kopecks(row.product.price_kopecks) }} руб.</div>
             </div>
           </div>
+
+          <div class="ranking-chart">
+            <div class="chart-top">
+              <span class="score-label">Вклад критериев</span>
+              <span class="score-text">{{ row.total_pct_display }}%</span>
+            </div>
+            <div class="stacked-bar">
+              {% for b in row.breakdown %}
+                {% set pval = b.pct if b.pct is defined else (b.contribution_pct if b.contribution_pct is defined else (b.contribution * 100 if b.contribution is defined else 0)) %}
+                <div class="bar-segment c-{{ loop.index0 % 8 }}" style="width: {{ pval }}%;" title="{{ b.name }}: {{ b.pct_display if b.pct_display is defined else '%.2f'|format(pval|float) }}%"></div>
+              {% endfor %}
+            </div>
+            <div class="breakdown-tags">
+              {% for b in row.breakdown %}
+                {% set pval = b.pct if b.pct is defined else (b.contribution_pct if b.contribution_pct is defined else (b.contribution * 100 if b.contribution is defined else 0)) %}
+                <span class="breakdown-tag">
+                  <span class="dot c-{{ loop.index0 % 8 }}"></span>
+                  {{ b.name }}: <strong>{{ b.pct_display if b.pct_display is defined else '%.2f'|format(pval|float) }}%</strong>
+                </span>
+              {% endfor %}
+            </div>
+          </div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <p class="rating-note">
+      Рейтинг не является объективной оценкой качества товара и отражает расчёт исключительно по введённым характеристикам и вашим весам.
+    </p>
+  </section>
+
+  {% if calc.excluded %}
+    <section class="card">
+      <h3>Исключены по бюджету (до нормализации)</h3>
+      <div class="excluded-chips">
+        {% for p in calc.excluded %}
+          <span class="excluded-chip">{{ p.name }} · {{ format_kopecks(p.price_kopecks) }} руб.</span>
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+{% else %}
+  <section class="card">
+    <h2>Невозможно построить рейтинг</h2>
+    <p class="muted" style="margin-bottom:0;">{{ calc.message or 'Проверьте заполнение таблицы характеристик, бюджет и веса критериев (хотя бы один вес должен быть больше 0).' }}</p>
+  </section>
+{% endif %}
+
+<div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:16px;">
+  <a class="btn primary" href="{{ url_for('weights_view', comp_id=comp.id) }}">← Изменить веса и бюджет</a>
+  <a class="btn" href="{{ url_for('products_view', comp_id=comp.id) }}">К товарам и матрице</a>
+  <a class="btn" href="{{ url_for('index') }}">Мои наборы</a>
+</div>
+{% endblock %}

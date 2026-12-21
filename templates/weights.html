@@ -3,8 +3,9 @@
 <h1>Приоритеты и бюджет: {{ comp.name }}</h1>
 <p class="muted">Укажите максимальный бюджет (если есть ограничение) и отметьте, что для вас важнее при выборе.</p>
 
-<form method="post" action="{{ url_for('weights_view', comp_id=comp.id) }}">
+<form method="post" action="{{ url_for('save_weights_and_budget', comp_id=comp.id) }}">
   <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+  <input type="hidden" name="next" value="rating">
 
   <section class="card">
     <label for="budget" style="display:block; font-weight:600; margin-bottom:8px;">Максимальный бюджет</label>
@@ -19,13 +20,13 @@
 
   <section class="card">
     <h2>Что для вас важнее?</h2>
-    <p class="muted" style="margin-top:0;">Чем выше число (например, 5), тем сильнее этот параметр влияет на итоговый рейтинг. Если поставить 0 — параметр не учитывается.</p>
+    <p class="muted" style="margin-top:0;">Оцените важность каждого параметра от 0 до 5. Если поставить 0 — параметр не учитывается.</p>
     <table>
       <thead>
         <tr>
           <th>Параметр</th>
           <th>Как лучше</th>
-          <th>Насколько важно</th>
+          <th>Насколько важно (0–5)</th>
         </tr>
       </thead>
       <tbody>
@@ -36,7 +37,7 @@
             {% if c.direction == 'min' %}Меньше — лучше{% else %}Больше — лучше{% endif %}
           </td>
           <td>
-            <input type="number" min="0" step="1" name="weight_{{ c.id }}" value="{{ c.weight }}" style="width:90px;">
+            <input type="number" min="0" max="5" step="1" name="weight_{{ c.id }}" value="{{ c.weight }}" style="width:90px;" oninput="if(this.value>5)this.value=5;if(this.value<0)this.value=0;">
           </td>
         </tr>
         {% endfor %}
